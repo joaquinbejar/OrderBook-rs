@@ -66,3 +66,13 @@ target-review/
 # Local agent tooling, not part of the crate
 .codex/
 .agents/
+
+# Python & Go bindings local artifacts
+orderbook-py/.venv/
+orderbook-py/.pytest_cache/
+orderbook-py/dist/
+orderbook-py/python/orderbook_py/*.so
+orderbook-py/python/orderbook_py/*.pyd
+orderbook-py/uv.lock
+orderbook-go/*.pc
+**/__pycache__/

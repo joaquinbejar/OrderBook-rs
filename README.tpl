@@ -1,5 +1,7 @@
 [![Dual License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 [![Crates.io](https://img.shields.io/crates/v/orderbook-rs.svg)](https://crates.io/crates/orderbook-rs)
+[![PyPI](https://img.shields.io/pypi/v/orderbook-py.svg)](https://pypi.org/project/orderbook-py/)
+[![Go Reference](https://pkg.go.dev/badge/github.com/joaquinbejar/OrderBook-rs/orderbook-go.svg)](https://pkg.go.dev/github.com/joaquinbejar/OrderBook-rs/orderbook-go)
 [![Downloads](https://img.shields.io/crates/d/orderbook-rs.svg)](https://crates.io/crates/orderbook-rs)
 [![Stars](https://img.shields.io/github/stars/joaquinbejar/OrderBook-rs.svg)](https://github.com/joaquinbejar/OrderBook-rs/stargazers)
 [![Issues](https://img.shields.io/github/issues/joaquinbejar/OrderBook-rs.svg)](https://github.com/joaquinbejar/OrderBook-rs/issues)
@@ -13,6 +15,15 @@
 
 
 {{readme}}
+
+
+## 🌐 Language Bindings (Python, Go & C11)
+
+`OrderBook-rs` ships native bindings built directly over the synchronous core (`default-features = false`):
+
+- **Python (`orderbook-py/`)**: Native `PyO3` + `maturin` (`abi3`, Python 3.9+) wheels — `pip install orderbook-py` (see [`orderbook-py/README.md`](orderbook-py/README.md)).
+- **Go (`orderbook-go/`)**: Idiomatic Go module via `cgo` + `pkg-config` over C11 ABI `1.0` — `go get github.com/joaquinbejar/OrderBook-rs/orderbook-go@v0.16.0` (see [`orderbook-go/README.md`](orderbook-go/README.md)).
+- **C11 (`orderbook-ffi/`)**: Panic-safe `cdylib` + `staticlib` with [`orderbook-ffi/include/orderbook.h`](orderbook-ffi/include/orderbook.h) and prebuilt archives attached to GitHub Releases.
 
 
 ## 🛠 Makefile Commands

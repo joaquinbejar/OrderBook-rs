@@ -1,0 +1,35 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "orderbook-py"
+version = "0.16.0"
+description = "High-performance, lock-free limit order book for Python (backed by OrderBook-rs)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Joaquin Bejar", email = "jb@taunais.com" }]
+requires-python = ">=3.9"
+keywords = ["trading", "orderbook", "matching-engine", "hft", "finance"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+
+[project.urls]
+Repository = "https://github.com/joaquinbejar/OrderBook-rs"
+
+[tool.maturin]
+python-source = "python"
+module-name = "orderbook_py._orderbook"
+features = ["pyo3/extension-module"]

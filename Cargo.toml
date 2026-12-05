@@ -254,6 +254,10 @@ crate-type = ["cdylib", "rlib"]
 members = [
     "examples"
 ]
+exclude = [
+    "orderbook-py",
+    "orderbook-ffi",
+]
 
 [workspace.dependencies]
 orderbook-rs = { path = "." }

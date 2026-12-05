@@ -1,0 +1,83 @@
+name: Release C FFI Archives (orderbook-ffi)
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "orderbook-go/v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-native:
+    name: Build liborderbook (${{ matrix.target_label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target_label: linux-x86_64
+            archive_ext: tar.gz
+          - os: ubuntu-22.04-arm
+            target_label: linux-aarch64
+            archive_ext: tar.gz
+          - os: macos-latest
+            target_label: macos-arm64
+            archive_ext: tar.gz
+          - os: windows-latest
+            target_label: windows-x86_64
+            archive_ext: zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build orderbook-ffi (release)
+        run: cargo build --release --manifest-path orderbook-ffi/Cargo.toml
+      - name: Package native archive
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#orderbook-go/}"
+          STAGE="dist/orderbook-abi1.0-${TAG}-${{ matrix.target_label }}"
+          mkdir -p "${STAGE}/include" "${STAGE}/lib"
+          cp orderbook-ffi/include/orderbook.h "${STAGE}/include/"
+          cp orderbook-go/orderbook.pc.in "${STAGE}/"
+          cp LICENSE "${STAGE}/"
+          if [ "${{ matrix.archive_ext }}" = "zip" ]; then
+            cp orderbook-ffi/target/release/orderbook.dll "${STAGE}/lib/"
+            cp orderbook-ffi/target/release/orderbook.dll.lib "${STAGE}/lib/" || true
+            cp orderbook-ffi/target/release/orderbook.lib "${STAGE}/lib/" || true
+            (cd dist && 7z a -tzip "orderbook-abi1.0-${TAG}-${{ matrix.target_label }}.zip" "orderbook-abi1.0-${TAG}-${{ matrix.target_label }}")
+          else
+            cp orderbook-ffi/target/release/liborderbook.a "${STAGE}/lib/"
+            cp orderbook-ffi/target/release/liborderbook.so "${STAGE}/lib/" 2>/dev/null || cp orderbook-ffi/target/release/liborderbook.dylib "${STAGE}/lib/"
+            tar -czf "dist/orderbook-abi1.0-${TAG}-${{ matrix.target_label }}.tar.gz" -C dist "orderbook-abi1.0-${TAG}-${{ matrix.target_label }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-${{ matrix.target_label }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+
+  publish-release-assets:
+    name: Checksums & GitHub Release upload
+    needs: [build-native]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "archive-*"
+          merge-multiple: true
+          path: release-assets
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-assets
+        run: sha256sum * > SHA256SUMS.txt
+      - name: Attach assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" release-assets/* --repo "${GITHUB_REPOSITORY}" --clobber || \
+          gh release create "${GITHUB_REF_NAME}" release-assets/* --repo "${GITHUB_REPOSITORY}" --title "OrderBook-rs ${GITHUB_REF_NAME}" --generate-notes
