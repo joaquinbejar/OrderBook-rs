@@ -1,0 +1,51 @@
+name: Go & C FFI (orderbook-ffi / orderbook-go)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "Cargo.toml"
+      - "orderbook-ffi/**"
+      - "orderbook-go/**"
+      - ".github/workflows/go.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "Cargo.toml"
+      - "orderbook-ffi/**"
+      - "orderbook-go/**"
+      - ".github/workflows/go.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ffi-and-go-test:
+    name: C FFI & Go module tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Test and build orderbook-ffi (release)
+        run: |
+          cargo test --manifest-path orderbook-ffi/Cargo.toml
+          cargo build --release --manifest-path orderbook-ffi/Cargo.toml
+      - name: Generate local orderbook.pc and run go test -v -race
+        shell: bash
+        run: |
+          ROOT="$(pwd)"
+          sed -e "s|@PREFIX@|$ROOT|g" \
+              -e "s|@INCLUDEDIR@|$ROOT/orderbook-ffi/include|g" \
+              -e "s|@LIBDIR@|$ROOT/orderbook-ffi/target/release|g" \
+              orderbook-go/orderbook.pc.in > orderbook-go/orderbook.pc
+          cd orderbook-go
+          PKG_CONFIG_PATH="$(pwd)" go test -v -race ./...

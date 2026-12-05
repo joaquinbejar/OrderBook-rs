@@ -1,0 +1,9 @@
+prefix=@PREFIX@
+includedir=@INCLUDEDIR@
+libdir=@LIBDIR@
+
+Name: orderbook
+Description: High-performance lock-free limit order book C11 ABI (OrderBook-rs)
+Version: 0.16.0
+Cflags: -I${includedir}
+Libs: ${libdir}/liborderbook.a -lpthread -ldl -lm
