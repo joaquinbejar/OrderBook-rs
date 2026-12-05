@@ -21,9 +21,79 @@
 
 `OrderBook-rs` ships native bindings built directly over the synchronous core (`default-features = false`):
 
-- **Python (`orderbook-py/`)**: Native `PyO3` + `maturin` (`abi3`, Python 3.9+) wheels — `pip install orderbook-py` (see [`orderbook-py/README.md`](orderbook-py/README.md)).
-- **Go (`orderbook-go/`)**: Idiomatic Go module via `cgo` + `pkg-config` over C11 ABI `1.0` — `go get github.com/joaquinbejar/OrderBook-rs/orderbook-go@v0.16.0` (see [`orderbook-go/README.md`](orderbook-go/README.md)).
-- **C11 (`orderbook-ffi/`)**: Panic-safe `cdylib` + `staticlib` with [`orderbook-ffi/include/orderbook.h`](orderbook-ffi/include/orderbook.h) and prebuilt archives attached to GitHub Releases.
+### Python (`orderbook-py`)
+
+Install prebuilt `abi3` wheels from PyPI (Python 3.9+, no Rust compiler required):
+
+```bash
+pip install orderbook-py
+```
+
+```python
+from orderbook_py import OrderBook
+
+book = OrderBook("BTC-USD", tick_size=1, maker_fee_bps=-2, taker_fee_bps=5)
+book.add_limit_order(1, price=50_000, quantity=10, side="sell")
+book.add_limit_order(2, price=50_010, quantity=20, side="sell")
+book.add_limit_order(3, price=49_990, quantity=15, side="buy")
+
+assert book.best_bid() == 49_990
+assert book.best_ask() == 50_000
+assert book.spread() == 10
+
+# Sweep liquidity with a market buy order
+res = book.submit_market_order(100, quantity=15, side="buy")
+assert res["executed_quantity"] == 15
+assert res["quote_notional"] == 10 * 50_000 + 5 * 50_010
+
+# Pre-trade market impact & JSON snapshot
+impact = book.market_impact(10, side="buy")
+snapshot_json = book.create_snapshot_json(depth=5)
+```
+
+See [`orderbook-py/README.md`](orderbook-py/README.md) for the full API and local build instructions.
+
+### Go (`orderbook-go`)
+
+Install the Go module (links against `liborderbook.a` ABI `1.0` via `pkg-config`; prebuilt archives are attached to [GitHub Releases](https://github.com/joaquinbejar/OrderBook-rs/releases)):
+
+```bash
+go get github.com/joaquinbejar/OrderBook-rs/orderbook-go@v0.16.0
+```
+
+```go
+package main
+
+import (
+	"fmt"
+	orderbook "github.com/joaquinbejar/OrderBook-rs/orderbook-go"
+)
+
+func main() {
+	book, err := orderbook.New("BTC-USD")
+	if err != nil {
+		panic(err)
+	}
+	defer book.Close()
+
+	_ = book.SetTickSize(1)
+	_ = book.SetFeeSchedule(-2, 5)
+	_, _ = book.AddLimitOrder(1, 50000, 10, orderbook.SideSell, orderbook.TIFGtc, 0)
+	_, _ = book.AddLimitOrder(2, 49990, 15, orderbook.SideBuy, orderbook.TIFGtc, 0)
+
+	mr, err := book.SubmitMarketOrder(3, 6, orderbook.SideBuy)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("executed=%d notional=%d\n", mr.ExecutedQuantity, mr.QuoteNotionalLo)
+}
+```
+
+See [`orderbook-go/README.md`](orderbook-go/README.md) for `orderbook.pc` setup and full examples.
+
+### C11 (`orderbook-ffi`)
+
+Panic-safe `cdylib` + `staticlib` (`liborderbook`) with [`orderbook-ffi/include/orderbook.h`](orderbook-ffi/include/orderbook.h) and prebuilt native archives (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `windows-x86_64`, `SHA256SUMS.txt`) attached to GitHub Releases.
 
 
 ## 🛠 Makefile Commands
