@@ -54,7 +54,7 @@ jobs:
             cp orderbook-ffi/target/release/liborderbook.so "${STAGE}/lib/" 2>/dev/null || cp orderbook-ffi/target/release/liborderbook.dylib "${STAGE}/lib/"
             tar -czf "dist/orderbook-abi1.0-${TAG}-${{ matrix.target_label }}.tar.gz" -C dist "orderbook-abi1.0-${TAG}-${{ matrix.target_label }}"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: archive-${{ matrix.target_label }}
           path: |
