@@ -48,7 +48,14 @@ jobs:
             --timeout 180 \
             --out Xml
 
+      - name: Check Codecov token availability
+        id: codecov_token
+        env:
+          HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+        run: echo "available=${HAS_CODECOV_TOKEN}" >> "$GITHUB_OUTPUT"
+
       - name: Upload coverage reports to Codecov.io
+        if: steps.codecov_token.outputs.available == 'true'
         uses: codecov/codecov-action@v7
         with:
           fail_ci_if_error: true

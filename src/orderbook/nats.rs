@@ -1029,18 +1029,22 @@ mod tests {
             "trades".to_string(),
             tokio::runtime::Handle::current(),
         )
+        .with_batch_window_ms(0)
         .with_min_publish_interval_ms(u64::MAX)
         .with_serializer(Arc::new(FaultySerializer { panic: false }));
         let (handle, listener) = publisher.into_listener();
         listener(&make_trade_result("BTC/USD"));
         // Let the task flush the first trade and enter the throttle wait.
-        for _ in 0..1_000 {
-            if handle.batches_published() == 1 {
-                break;
+        let flushed = tokio::time::timeout(Duration::from_secs(5), async {
+            while handle.batches_published() < 1 {
+                tokio::time::sleep(Duration::from_millis(1)).await;
             }
-            tokio::task::yield_now().await;
-        }
+        })
+        .await;
+        assert!(flushed.is_ok(), "first flush happened within deadline");
         assert_eq!(handle.batches_published(), 1, "first flush happened");
+        // Yield once so the publisher task parks in throttle_or_shutdown.
+        tokio::task::yield_now().await;
         // Buffered while the task is throttled; must still be drained.
         listener(&make_trade_result("BTC/USD"));
         let joined = tokio::time::timeout(Duration::from_secs(5), handle.shutdown()).await;
