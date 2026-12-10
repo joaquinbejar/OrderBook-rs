@@ -7,7 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-10
+
+A patch release fixing pegged re-price sweep safety (#328), adding native
+Python/C11/Go language bindings (#330), updating dependencies to their latest
+stable releases, and hardening CI workflows (#331–#336). No snapshot or wire
+format change.
+
+### Added
+
+- **Native Python (`orderbook-py`), C11 FFI (`orderbook-ffi`), and Go
+  (`orderbook-go`) language bindings (#330).** Built directly over the
+  synchronous core (`default-features = false`), with `abi3` wheels for Python
+  3.9+, a panic-safe `cdylib`/`staticlib` (`liborderbook`), and Go cgo bindings.
+
+### Changed
+
+- **Dependencies updated to their latest stable releases.** `async-nats` 0.52 →
+  0.53 (publishers under `nats` take an `async-nats` 0.53
+  `jetstream::Context`), `metrics` 0.24 → 0.25, `metrics-exporter-prometheus`
+  0.18 → 0.19 in `examples/`, and `pyo3` 0.23 → 0.30 in `orderbook-py/`.
+  `bincode` stays at 2.0 (3.0.0 on crates.io is a placeholder that does not
+  compile).
+- **CI workflows updated and hardened (#331–#336).** Updated GitHub Actions
+  (`actions/checkout@v7`, `actions/setup-go@v7`, `actions/setup-python@v7`,
+  `actions/upload-artifact@v7`, `actions/download-artifact@v8`) and guarded the
+  Codecov upload step on `secrets.CODECOV_TOKEN` availability.
+
 ### Fixed
+
+- **Deflaked `orderbook::nats::tests::test_shutdown_during_throttle_completes_promptly`
+  (#336)** by setting `batch_window_ms(0)` and waiting with a bounded sleep
+  instead of a fixed `yield_now` loop under `tarpaulin`.
 
 - **A pegged re-price sweep no longer trades on a stale touch (#328).** The
   sweep read the best bid, best ask and mid once and priced every peg from
@@ -4262,7 +4293,8 @@ change.
 - **Market Metrics**: VWAP, micro price, queue analysis, depth
   statistics, and functional iterators.
 
-[Unreleased]: https://github.com/joaquinbejar/OrderBook-rs/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/joaquinbejar/OrderBook-rs/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/joaquinbejar/OrderBook-rs/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/joaquinbejar/OrderBook-rs/compare/v0.15.4...v0.16.0
 [0.15.4]: https://github.com/joaquinbejar/OrderBook-rs/compare/v0.15.3...v0.15.4
 [0.15.3]: https://github.com/joaquinbejar/OrderBook-rs/compare/v0.15.2...v0.15.3
