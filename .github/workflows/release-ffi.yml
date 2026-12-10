@@ -31,7 +31,7 @@ jobs:
             target_label: windows-x86_64
             archive_ext: zip
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Build orderbook-ffi (release)
         run: cargo build --release --manifest-path orderbook-ffi/Cargo.toml
