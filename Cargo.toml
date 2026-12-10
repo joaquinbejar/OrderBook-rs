@@ -1,6 +1,6 @@
 [package]
 name = "orderbook-rs"
-version = "0.16.0"
+version = "0.16.1"
 edition = "2024"
 rust-version = "1.95"
 authors = ["Joaquin Bejar <jb@taunais.com>"]
@@ -275,11 +275,11 @@ bitflags = { version = "2.13", features = ["serde"] }
 thiserror = "2.0"
 either = "1.19"
 tracing-subscriber = "0.3"
-async-nats = "0.52"
+async-nats = "0.53"
 bytes = "1.12"
 bincode = { version = "2.0", features = ["serde"] }
 crc32fast = "1.5"
 memmap2 = "0.9"
-metrics = "0.24"
+metrics = "0.25"
 zerocopy = { version = "0.8", features = ["derive"]}
 

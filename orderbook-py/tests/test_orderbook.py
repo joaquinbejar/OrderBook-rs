@@ -5,7 +5,7 @@ from orderbook_py import OrderBook, __version__, new_order_id
 
 
 def test_version_and_order_id():
-    assert __version__ == "0.16.0"
+    assert __version__ == "0.16.1"
     oid = new_order_id()
     assert isinstance(oid, str) and len(oid) > 0
 

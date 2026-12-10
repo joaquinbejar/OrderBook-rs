@@ -58,7 +58,7 @@ See [`orderbook-py/README.md`](orderbook-py/README.md) for the full API and loca
 Install the Go module (links against `liborderbook.a` ABI `1.0` via `pkg-config`; prebuilt archives are attached to [GitHub Releases](https://github.com/joaquinbejar/OrderBook-rs/releases)):
 
 ```bash
-go get github.com/joaquinbejar/OrderBook-rs/orderbook-go@v0.16.0
+go get github.com/joaquinbejar/OrderBook-rs/orderbook-go@v0.16.1
 ```
 
 ```go

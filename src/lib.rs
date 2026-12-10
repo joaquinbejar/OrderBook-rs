@@ -32,7 +32,7 @@
 //! - **Research**: Platform for studying market microstructure and order flow
 //! - **Educational**: Reference implementation for understanding modern exchange architecture
 //!
-//! ## What's New in Version 0.16.1 (unreleased)
+//! ## What's New in Version 0.16.1
 //!
 //! A pegged re-price sweep never trades, also with concurrent submitters
 //! (#328). Each peg is priced against
@@ -44,6 +44,14 @@
 //! a submit running concurrently with a sweep can still move the touch
 //! between that check and the re-price.
 //! No API, snapshot or wire format change.
+//!
+//! Added native language bindings for Python (`orderbook-py` on PyO3 0.30),
+//! C11 FFI (`orderbook-ffi`), and Go (`orderbook-go`) (#330).
+//!
+//! Dependencies move to their latest stable releases: `async-nats` 0.53 (with
+//! the `nats` feature, publishers now take an `async-nats` 0.53
+//! `jetstream::Context`), `metrics` 0.25, and `pyo3` 0.30 (`orderbook-py`).
+//! `bincode` stays at 2.0.
 //!
 //! ## What's New in Version 0.16.0
 //!

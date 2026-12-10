@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "orderbook-py"
-version = "0.16.0"
+version = "0.16.1"
 description = "High-performance, lock-free limit order book for Python (backed by OrderBook-rs)"
 readme = "README.md"
 license = { text = "MIT" }
