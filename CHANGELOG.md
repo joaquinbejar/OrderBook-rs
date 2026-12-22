@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The crate `homepage` and a new README section point to the QuantStratum site.
+
 ## [0.16.1] - 2026-12-10
 
 A patch release fixing pegged re-price sweep safety (#328), adding native
